@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vol-tape"
+version = "0.1.0"
+description = "Cron-friendly crypto options volatility logger: Deribit ATM IV, DVOL, ATM straddle bid/mid/ask, realized vol, IV/RV and VRP for BTC, ETH, SOL."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.scripts]
+vol-tape = "vol_tape.cli:main"
+
+[tool.setuptools]
+packages = ["vol_tape"]
