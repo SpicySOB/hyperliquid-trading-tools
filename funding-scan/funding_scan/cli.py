@@ -43,10 +43,11 @@ def main(argv=None) -> int:
     ap.add_argument("--log", default=None, help="append a timestamped snapshot of all rows to this CSV")
     ap.add_argument("--snapshot", action="store_true", help="also print a per-venue fee and depth snapshot")
     ap.add_argument("--telegram", action="store_true", help="send the top table to Telegram (needs TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)")
-    ap.add_argument("--no-bybit-mirror", action="store_true", help="do not fall back to Lighter's mirror for Bybit funding")
     ap.add_argument("--price-tol", type=float, default=0.05,
                     help="drop pairs whose unit prices differ by more than this fraction (ticker collisions), default 0.05")
     ap.add_argument("--keep-mismatch", action="store_true", help="keep price-mismatched pairs (flagged px_mismatch)")
+    ap.add_argument("--extreme-apr", type=float, default=1.0,
+                    help="flag rows where either leg's |APR| is at least this (default 1.0 = 100%); 0 disables")
     ap.add_argument("--timeout", type=float, default=20)
     ap.add_argument("--version", action="version", version=f"funding-scan {__version__}")
     a = ap.parse_args(argv)
@@ -57,7 +58,7 @@ def main(argv=None) -> int:
         ap.error(f"unknown venue(s): {','.join(bad)}; choose from {','.join(DEFAULT_VENUES)}")
 
     now = dt.datetime.now(dt.timezone.utc)
-    quotes, status, clients = collect(venues, a.timeout, bybit_mirror=not a.no_bybit_mirror)
+    quotes, status, clients = collect(venues, a.timeout)
     quotes = dedupe_venue_assets(quotes)
     set_unit_prices(quotes)
     grouped = group_by_asset(quotes, parse_set(a.assets) or None, parse_set(a.exclude))
@@ -78,7 +79,7 @@ def main(argv=None) -> int:
     pairs = pairs[: a.depth_pairs]
     books = fetch_books(pairs, clients, a.notional)
     fees = load_fees(a.fees)
-    rows = build_rows(pairs, books, fees, a.exec, a.hold_days)
+    rows = build_rows(pairs, books, fees, a.exec, a.hold_days, extreme_apr=a.extreme_apr)
 
     if a.min_oi > 0 or a.strict_oi:
         rows = [r for r in rows if all(_liq_ok(q, a.min_oi, a.strict_oi) for q in (r.short, r.long))]

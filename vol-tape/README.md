@@ -40,7 +40,7 @@ No install: `python -m vol_tape --dry-run`.
 ### Cron
 
 ```
-5 * * * * cd /path/free-tools/vol-tape && flock -n /tmp/vol-tape.lock vol-tape --out /path/data/vol_tape.csv >> /path/logs/vol-tape.log 2>&1
+5 * * * * cd /path/hyperliquid-trading-tools/vol-tape && flock -n /tmp/vol-tape.lock vol-tape --out /path/data/vol_tape.csv >> /path/logs/vol-tape.log 2>&1
 ```
 
 The CSV writer also takes a file lock and refuses to append to a file with a different header.

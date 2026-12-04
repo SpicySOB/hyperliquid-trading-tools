@@ -1,4 +1,4 @@
-# free-tools
+# hyperliquid-trading-tools
 
 **Free, open-source crypto trading tools for perpetual funding rates, options implied volatility and prediction markets.**
 
@@ -6,7 +6,7 @@ Read-only command-line tools built on public market-data APIs. No API keys, no w
 
 | Tool | Tagline | Status |
 |---|---|---|
-| [**funding-scan**](funding-scan/) | Free cross-exchange funding rate scanner for Hyperliquid, Binance, Bybit, Lighter, dYdX, Paradex and more | Working (v0.1) |
+| [**funding-scan**](funding-scan/) | Free cross-exchange funding rate scanner for Hyperliquid, Binance, Lighter, dYdX, Paradex and more | Working (v0.1) |
 | [**vol-tape**](vol-tape/) | Cron-friendly crypto options IV logger: Deribit ATM IV, DVOL, ATM straddle quotes, realized vol, IV/RV and VRP | Working (v0.1) |
 | [**pm-fair-value**](pm-fair-value/) | Prediction-market fair-value scanner for Polymarket and Hyperliquid HIP-4 vs options-implied probabilities | SPEC only |
 
@@ -28,8 +28,8 @@ Read-only command-line tools built on public market-data APIs. No API keys, no w
 ## Quickstart
 
 ```bash
-git clone https://github.com/SpicySOB/free-tools.git
-cd free-tools/funding-scan && pip install . && funding-scan --top 20
+git clone https://github.com/SpicySOB/hyperliquid-trading-tools.git
+cd hyperliquid-trading-tools/funding-scan && pip install . && funding-scan --top 20
 cd ../vol-tape && pip install . && vol-tape --dry-run
 ```
 

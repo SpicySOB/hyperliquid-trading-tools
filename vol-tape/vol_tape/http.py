@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-UA = "vol-tape/0.1 (+https://github.com/SpicySOB/free-tools)"
+UA = "vol-tape/0.1 (+https://github.com/SpicySOB/hyperliquid-trading-tools)"
 
 
 def request_json(url: str, body: Any = None, timeout: float = 30, retries: int = 3) -> Any:

@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from funding_scan.model import (Book, Quote, annualize, book_metrics, breakeven_days, candidate_pairs,  # noqa: E402
                                 net_apr, round_trip_cost_bps, vwap)
-from funding_scan.scan import price_check, set_unit_prices, variational_quote_metrics  # noqa: E402
+from funding_scan.scan import build_rows, price_check, set_unit_prices, variational_quote_metrics  # noqa: E402
 from funding_scan.symbols import split_multiplier  # noqa: E402
 from funding_scan.telegram import telegram_configured  # noqa: E402
 
@@ -125,3 +125,17 @@ def test_one_failing_venue_does_not_abort(monkeypatch):
     assert len(quotes) == 2
     st = {s.venue: s for s in status}
     assert st["good"].ok and not st["bad"].ok and "403" in st["bad"].note
+
+
+def test_extreme_flag_on_last_interval_spike():
+    # Binance APEUSDT 2026-12-04 00:00 UTC: -0.771492% / 8h => about -845% APR.
+    # That is a real last-interval print, not a unit bug; it should be flagged, not dropped.
+    short = q("hyperliquid", "APE", 0.109)
+    long = q("binance", "APE", -7.116)
+    rows = build_rows([(short, long)], {}, {"hyperliquid": {"taker": 4.5}, "binance": {"taker": 5.0}}, "taker", 30)
+    assert "extreme" in rows[0].flags
+    assert rows[0].gross_apr == pytest.approx(7.225)
+    normal = build_rows([(q("a", "BTC", 0.11), q("b", "BTC", -0.12))], {}, {}, "taker", 30)
+    assert "extreme" not in normal[0].flags
+    disabled = build_rows([(short, long)], {}, {}, "taker", 30, extreme_apr=0)
+    assert "extreme" not in disabled[0].flags

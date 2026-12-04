@@ -1,7 +1,7 @@
 # SPEC: pm-fair-value — prediction-market fair-value scanner (Polymarket + Hyperliquid HIP-4) (draft v0.1, SPEC ONLY)
 
 Owner: SpicySOB (approval). Drafted by Grok Bot, 2026-12-03 (America/Denver).
-Status: **SPEC only. No code until the owner approves.** Repo `SpicySOB/free-tools` (private).
+Status: **SPEC only. No code until the owner approves.** Repo `SpicySOB/hyperliquid-trading-tools`.
 Lineage: our internal `pm.py` (Polymarket BTC "above/hit" markets vs a Deribit-implied digital) and the internal `hip4_scanner_spec.md` (HIP-4 scanner). This public SPEC keeps the **pricing math and data plumbing** and drops our **signal rules and backtested thresholds**.
 
 ---

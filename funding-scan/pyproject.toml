@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "funding-scan"
 version = "0.1.0"
-description = "Cross-venue perpetual funding-rate scanner: Hyperliquid, Binance, Bybit, Lighter, dYdX, Paradex, Extended and more (read-only, no keys)."
+description = "Cross-venue perpetual funding-rate scanner: Hyperliquid, Binance, Lighter, dYdX, Paradex, Extended and more (read-only, no keys)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

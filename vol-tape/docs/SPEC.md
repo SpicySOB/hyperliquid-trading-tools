@@ -1,7 +1,7 @@
 # SPEC: vol-tape — crypto options volatility logger (draft v0.1)
 
 Owner: SpicySOB (approval). Drafted by Grok Bot, 2026-12-03 (America/Denver).
-Status: **Draft for owner review.** Repo `SpicySOB/free-tools` (private).
+Status: **Draft for owner review.** Repo `SpicySOB/hyperliquid-trading-tools`.
 Lineage: our internal `/workspace/vol_logger/vol_logger.py` (Deribit forward-test logger for short-dated straddles) plus the public-API parts of `vrp.py` (DVOL vs realized), `iv.py`/`iv2.py` (Derive ATM IV and 25-delta skew) and `rv2.py` (Hyperliquid realized vol).
 
 ---

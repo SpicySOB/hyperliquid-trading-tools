@@ -11,7 +11,7 @@ LIGHTER = "https://mainnet.zklighter.elliot.ai"
 
 
 def mirror_rates(client: Venue, exchange: str, venue_name: str) -> list[Quote]:
-    """Read Lighter's public cross-venue funding feed. `rate` is an 8h-equivalent decimal for every exchange."""
+    """Read Lighter's public funding feed. `rate` is an 8h-equivalent decimal."""
     d = client.get(f"{LIGHTER}/api/v1/funding-rates")
     out = []
     for x in d.get("funding_rates", []):
@@ -21,7 +21,7 @@ def mirror_rates(client: Venue, exchange: str, venue_name: str) -> list[Quote]:
         out.append(Quote(
             venue=venue_name, asset=split_multiplier(x["symbol"])[0], multiplier=split_multiplier(x["symbol"])[1], symbol=str(x.get("market_id")),
             funding_apr=annualize(r, 8) if r is not None else None, interval_h=8,
-            source="direct" if exchange == "lighter" else "lighter-mirror",
+            source="direct",
         ))
     return out
 

@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-UA = "funding-scan/0.1 (+https://github.com/SpicySOB/free-tools)"
+UA = "funding-scan/0.1 (+https://github.com/SpicySOB/hyperliquid-trading-tools)"
 
 
 class HttpError(Exception):

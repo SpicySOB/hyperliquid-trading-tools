@@ -24,7 +24,7 @@ class Quote:
     oi_usd: float | None = None
     bid: float | None = None   # top of book if the snapshot carries it
     ask: float | None = None
-    source: str = "direct"     # "direct" or "lighter-mirror"
+    source: str = "direct"
     quotes: dict | None = None # variational-style size quotes
     multiplier: float = 1.0    # contract multiplier from symbol (kPEPE, 1000PEPE -> 1000)
     unit_px: float | None = None  # price per 1 underlying unit (mark / multiplier), set during scan

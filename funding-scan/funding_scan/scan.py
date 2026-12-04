@@ -24,13 +24,10 @@ def load_fees(path: str | None = None) -> dict:
     return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
-def collect(venue_names: list[str], timeout: float = 20, bybit_mirror: bool = True) -> tuple[list[Quote], list[VenueStatus], dict]:
+def collect(venue_names: list[str], timeout: float = 20) -> tuple[list[Quote], list[VenueStatus], dict]:
     clients = {}
     for n in venue_names:
-        c = VENUES[n](timeout)
-        if n == "bybit":
-            c.allow_mirror = bybit_mirror
-        clients[n] = c
+        clients[n] = VENUES[n](timeout)
     quotes: list[Quote] = []
     status: list[VenueStatus] = []
 
@@ -174,7 +171,7 @@ def fetch_books(pairs, clients, notional: float, workers: int = 8) -> dict:
     return res
 
 
-def build_rows(pairs, books, fees: dict, exec_mode: str, hold_days: float) -> list[PairRow]:
+def build_rows(pairs, books, fees: dict, exec_mode: str, hold_days: float, extreme_apr: float = 1.0) -> list[PairRow]:
     rows = []
     for s, l in pairs:
         ms = books.get((s.venue, s.symbol), {})
@@ -204,6 +201,11 @@ def build_rows(pairs, books, fees: dict, exec_mode: str, hold_days: float) -> li
             flags.append(f"short:{s.source}")
         if l.source != "direct":
             flags.append(f"long:{l.source}")
+        if extreme_apr and extreme_apr > 0:
+            for leg in (s, l):
+                if leg.funding_apr is not None and abs(leg.funding_apr) >= extreme_apr:
+                    flags.append("extreme")
+                    break
         gross = s.funding_apr - l.funding_apr
         rt = round_trip_cost_bps(fs, fl, ms.get("slip_bps"), ml.get("slip_bps"), basis)
         rows.append(PairRow(
