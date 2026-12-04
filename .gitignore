@@ -19,3 +19,6 @@ dist/
 *.csv
 !**/tests/fixtures/*.csv
 logs/
+
+# github workflows (added once token has workflow scope)
+.github/
