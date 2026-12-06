@@ -1,8 +1,20 @@
 # hyperliquid-trading-tools
 
+[![CI](https://github.com/SpicySOB/hyperliquid-trading-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/SpicySOB/hyperliquid-trading-tools/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+
 **Free, open-source crypto trading tools for perpetual funding rates, options implied volatility and prediction markets.**
 
 Read-only command-line tools built on public market-data APIs. No API keys, no wallets, no order placement.
+
+![Live funding-scan --top 20](docs/assets/funding-scan-top20.png)
+
+Live `funding-scan --top 20` on 6 Dec 2026, 18:50 UTC (11:50 AM MST). Top rows are often flagged `extreme` (last-interval APR ≥ 100%); that is a real print, not a forecast. Always verify on the venue.
+
+![Live vol-tape --dry-run](docs/assets/vol-tape-dry-run.png)
+
+Live `vol-tape --dry-run` on 6 Dec 2026, 18:51 UTC (11:51 AM MST).
 
 | Tool | Tagline | Status |
 |---|---|---|
