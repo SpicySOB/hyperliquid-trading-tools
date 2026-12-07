@@ -10,7 +10,7 @@ Read-only command-line tools built on public market-data APIs. No API keys, no w
 
 ![Live funding-scan --top 20](docs/assets/funding-scan-top20.png)
 
-Live `funding-scan --top 20` on 6 Dec 2026, 18:50 UTC (11:50 AM MST). Top rows are often flagged `extreme` (last-interval APR ≥ 100%); that is a real print, not a forecast. Always verify on the venue.
+Live `funding-scan --top 20` on 7 Dec 2026, 15:20 UTC (8:20 AM MST). Extreme last-interval APR rows (≥100%) filtered out. Always verify on the venue.
 
 ![Live vol-tape --dry-run](docs/assets/vol-tape-dry-run.png)
 
