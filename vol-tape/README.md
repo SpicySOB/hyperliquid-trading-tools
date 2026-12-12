@@ -90,10 +90,6 @@ A failed coin or venue writes a row with `error` filled, so gaps are visible.
 pip install pytest && python -m pytest -q
 ```
 
-## Referral links
-
-Referral links are listed in the [top-level README](../README.md#referral-links).
-
 ## License
 
 Apache-2.0.

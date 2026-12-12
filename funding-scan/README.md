@@ -97,10 +97,6 @@ The APE 690.7% net APR row is real, not a unit bug. Binance APEUSDT uses an 8h i
 pip install pytest && python -m pytest -q
 ```
 
-## Referral links
-
-Referral links are listed in the [top-level README](../README.md#referral-links).
-
 ## License
 
 Apache-2.0.

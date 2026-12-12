@@ -7,5 +7,3 @@ The tools use public market-data APIs of third-party venues (Hyperliquid, Binanc
 Lighter, dYdX, Paradex, Extended, Variational, RISEx, Arcus, TxFlow, Deribit,
 Derive, Polymarket). Those venues' names and data belong to their respective owners;
 this project is not affiliated with or endorsed by them.
-
-Some links in the documentation are referral links, and they are labeled as such.

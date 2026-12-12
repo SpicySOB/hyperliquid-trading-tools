@@ -63,4 +63,3 @@ fair_mid, fair_lo, fair_hi, n_d2, gap_pts, gap_after_fee_pts, basis_bps, fair_so
 ## 8. Open questions for the owner
 1. Which HIP-4 fees to assume (taker/maker, deployer fee scale) — currently unknown publicly.
 2. Include HYPE via Derive at launch, or BTC/ETH only?
-3. Should the public tool carry referral links in its README only (planned), with nothing in the output?

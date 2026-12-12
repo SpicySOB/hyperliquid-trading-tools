@@ -14,10 +14,6 @@ Tagline: *Compare crypto price prediction markets with fair probabilities implie
 - Model band from bid-IV / ask-IV smiles; gap = fair − ask, before and after taker fee
 - Read-only, no keys, no orders
 
-## Referral links
-
-Referral links are listed in the [top-level README](../README.md#referral-links).
-
 ## License
 
 Apache-2.0.

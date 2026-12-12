@@ -47,13 +47,6 @@ cd ../vol-tape && pip install . && vol-tape --dry-run
 
 Python 3.10+. No third-party runtime dependencies.
 
-## Referral links
-
-These are **referral links**: if you sign up through them, the maintainer may receive a share of the venue's fees. They cost you nothing extra unless the venue says otherwise. Using the tools does not require them.
-
-- Hyperliquid: [https://app.hyperliquid.xyz/join/ELECTRICMAYHEM](https://app.hyperliquid.xyz/join/ELECTRICMAYHEM) (referral link)
-- Polymarket: `POLYMARKET_REFERRAL_URL` _(placeholder; Polymarket Perps referral link not available yet)_
-
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
