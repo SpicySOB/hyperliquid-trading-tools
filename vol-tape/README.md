@@ -21,7 +21,7 @@ Tenors are neutral targets: `1d`, `7d`, `30d` = the listed expiry closest in log
 
 | Source | Used for |
 |---|---|
-| Deribit public API (`get_book_summary_by_currency`, `get_index_price`, `get_volatility_index_data`, `get_tradingview_chart_data`) | options chain, index, DVOL, perp candles |
+| Deribit public API (`get_book_summary_by_currency`, optional `ticker` for wings, `get_index_price`, `get_volatility_index_data`, `get_tradingview_chart_data`) | options chain, index, DVOL, perp candles |
 | Derive public API (`get_all_instruments`, `get_tickers`) | optional Derive ATM IV and straddle |
 | Hyperliquid info API (`candleSnapshot` 1h) | optional HL realized vol |
 
@@ -83,6 +83,52 @@ rv_7d, rv_30d, iv_rv_30d, vrp_30d, hl_rv_7d, hl_rv_30d, error
 ```
 
 A failed coin or venue writes a row with `error` filled, so gaps are visible.
+
+## Optional wing snapshots
+
+```bash
+vol-tape --venues deribit,derive --wings --dry-run
+vol-tape --venues deribit,derive --hl-rv --wings --out data/vol_tape.csv
+vol-tape --venues derive --wings --out data/vol_tape.csv --wings-out data/custom_wings.csv
+```
+
+`--wings` records puts and calls for every selected coin and venue, for the `1d` and `7d` tenors.
+For each side it picks the listed strike whose absolute delta is closest to each target: 0.05, 0.10, 0.15, 0.20 and 0.30.
+If two targets map to the same strike, each target still gets its own row.
+Wings always use 1d and 7d, regardless of `--tenors`, and use the same expiry-selection rule as the main log.
+Expiries less than about 14.5 hours away are outside the 1d tolerance, so the next listed expiry is used during that part of the day.
+
+Wings are appended to a separate long-format CSV, leaving the main CSV unchanged.
+By default, `data/vol_tape.csv` produces `data/vol_tape_wings.csv`; `--wings-out` overrides this.
+`--dry-run` prints both tables without writing either file. Only public APIs are used.
+Errors and timeouts are logged to stderr and recorded as error rows; other coins, venues and tenors continue.
+
+| Wing column | Meaning |
+|---|---|
+| `run_utc` | Time the run started, in UTC; matches the main CSV |
+| `coin`, `venue` | Underlying coin and exchange (`deribit` or `derive`) |
+| `tenor` | Target tenor, `1d` or `7d` |
+| `expiry_utc` | Expiry time in UTC |
+| `hours_to_expiry` | Hours from the start of the run until expiry |
+| `option_type` | `put` or `call` |
+| `instrument` | Exchange instrument name |
+| `target_delta` | Requested absolute delta |
+| `strike` | Selected listed strike |
+| `delta` | Delta reported by the exchange; negative for puts |
+| `mark_iv` | Mark implied volatility, in volatility points (50 = 50%) |
+| `bid`, `bid_size` | Best bid price and the size available at that price |
+| `ask`, `ask_size` | Best ask price and the size available at that price |
+| `mark` | Exchange mark price |
+| `quote_ccy` | Currency of bid, ask and mark: coin for Deribit BTC/ETH, USDC for Deribit SOL and Derive |
+| `index_price` | Exchange index price (Derive: the ticker's spot index, not its forward) |
+| `atm_iv` | At-the-money implied volatility for the same venue and expiry, in volatility points |
+| `dvol` | Deribit volatility index for the coin, on both venues; blank for SOL or if unavailable |
+| `mark_iv_over_dvol` | `mark_iv / dvol` |
+| `quote_utc` | Timestamp of the exchange quote, in UTC |
+| `error` | Error description; blank for normal quote rows |
+
+Prices are per one unit of the underlying coin; sizes are in units of the underlying coin.
+A missing or zero bid or ask price is written as blank. Sizes are recorded as reported, including zero for an empty side.
 
 ## Tests
 
