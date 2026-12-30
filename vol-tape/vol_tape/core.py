@@ -42,6 +42,12 @@ def parse_tenor(t: str) -> float:
     return float(m.group(1))
 
 
+def nearest_expiry(expiries: list[dt.datetime], now: dt.datetime) -> dt.datetime | None:
+    """Earliest listed expiry with at least 30 minutes remaining."""
+    cutoff = now + dt.timedelta(minutes=30)
+    return min((e for e in expiries if e >= cutoff), default=None)
+
+
 def select_tenors(expiries: list[dt.datetime], now: dt.datetime, tenors: list[str],
                   tol: float = TENOR_TOLERANCE) -> dict[str, dt.datetime | None]:
     """For each tenor, the future expiry closest in log-time to now + tenor.
@@ -49,6 +55,8 @@ def select_tenors(expiries: list[dt.datetime], now: dt.datetime, tenors: list[st
     fut = sorted(e for e in set(expiries) if e > now)
     cands = []
     for t in tenors:
+        if t == "0d":
+            continue
         target = parse_tenor(t)
         for e in fut:
             d = (e - now).total_seconds() / 86400
@@ -62,6 +70,9 @@ def select_tenors(expiries: list[dt.datetime], now: dt.datetime, tenors: list[st
         if out[t] is None and e not in used:
             out[t] = e
             used.add(e)
+    # Independent of the other tenors: the nearest expiry may also be the 1d expiry.
+    if "0d" in out:
+        out["0d"] = nearest_expiry(expiries, now)
     return out
 
 
