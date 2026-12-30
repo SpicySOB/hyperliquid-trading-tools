@@ -166,12 +166,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vol-tape", description="Log Deribit ATM IV, DVOL, ATM straddle bid/mid/ask, "
                                  "realized vol, IV/RV and VRP to CSV (cron-friendly, public APIs, no keys).")
     ap.add_argument("--coins", default="BTC,ETH,SOL")
-    ap.add_argument("--tenors", default="1d,7d,30d", help="comma list like 1d,7d,30d; 0d = nearest expiry at least 30 minutes away (--wings adds 0d)")
+    ap.add_argument("--tenors", default="1d,7d,30d", help="comma list like 1d,7d,30d")
     ap.add_argument("--venues", default="deribit", help="deribit[,derive]")
     ap.add_argument("--hl-rv", action="store_true", help="also log Hyperliquid realized vol (7d, 30d)")
     ap.add_argument("--out", default="vol_tape.csv")
     ap.add_argument("--wings", action="store_true",
-                    help="also log 0d, 1d and 7d puts and calls at 0.05, 0.10, 0.15, 0.20 and 0.30 delta to a separate CSV")
+                    help="also log 1d and 7d puts and calls at 0.05, 0.10, 0.15, 0.20 and 0.30 delta to a separate CSV")
     ap.add_argument("--wings-out", default=None,
                     help="wings CSV path (default: --out with _wings before .csv, e.g. vol_tape_wings.csv)")
     ap.add_argument("--dry-run", action="store_true", help="print rows, do not write CSV")
@@ -188,8 +188,6 @@ def main(argv=None) -> int:
     tenors = [t.strip().lower() for t in a.tenors.split(",") if t.strip()]
     for t in tenors:
         parse_tenor(t)
-    if a.wings and "0d" not in tenors:
-        tenors.insert(0, "0d")
     venues = [v.strip().lower() for v in a.venues.split(",") if v.strip()]
     now = time.time()
     rows = []

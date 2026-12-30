@@ -92,7 +92,7 @@ def test_wings_write_separate_csv_and_append(market, tmp_path):
     assert out.read_text().splitlines()[0].split(",") == cli.COLS
     assert wing.read_text().splitlines()[0].split(",") == wings.WING_COLS
     rows = read(wing)
-    assert len(rows) == 120
+    assert len(rows) == 80
     assert not any(r.get("error") for r in rows)
     assert wing.read_text().count("run_utc,") == 1
 
@@ -122,7 +122,7 @@ def test_derive_only_fetches_dvol_and_dry_run_writes_nothing(market, tmp_path, c
     assert list(tmp_path.iterdir()) == []
     assert "target" in capsys.readouterr().out
     rows = wings.collect_wings(["BTC"], ["derive"], NOW.timestamp(), [])
-    assert len(rows) == 30
+    assert len(rows) == 20
     assert all(r["dvol"] == 50 and r["atm_iv"] == 60 for r in rows)
 
 
@@ -132,10 +132,10 @@ def test_timeout_isolated_to_one_expiry(market, tmp_path, capsys):
     assert cli.main(ARGS + ["--wings", "--out", str(out)]) == 0
     rows = read(tmp_path / "vol_tape_wings.csv")
     errors = [r for r in rows if r.get("error")]
-    assert len(errors) == 2
-    assert [(e["venue"], e["tenor"]) for e in errors] == [("derive", "0d"), ("derive", "1d")]
+    assert len(errors) == 1
+    assert (errors[0]["venue"], errors[0]["tenor"]) == ("derive", "1d")
     assert "timed out" in errors[0]["error"]
-    assert len(rows) == 42
+    assert len(rows) == 31
     assert len(read(out)) == 4
     assert "timed out" in capsys.readouterr().err
 
@@ -144,12 +144,12 @@ def test_deribit_partial_and_full_failure(market):
     market["fail"].add("BTC-5DEC26-95000-P")
     rows = wings.collect_wings(["BTC"], ["deribit"], NOW.timestamp(), [])
     errors = [r for r in rows if r.get("error")]
-    assert len(errors) == 2 and all("1 Deribit ticker request(s) failed" in e["error"] for e in errors)
-    assert len([r for r in rows if not r.get("error")]) == 30
+    assert len(errors) == 1 and "1 Deribit ticker request(s) failed" in errors[0]["error"]
+    assert len([r for r in rows if not r.get("error")]) == 20
     market["fail"].add("deribit")
     rows = wings.collect_wings(["BTC"], ["deribit", "derive"], NOW.timestamp(), [])
-    assert len([r for r in rows if r["venue"] == "deribit" and r.get("error")]) == 3
-    assert len([r for r in rows if r["venue"] == "derive" and not r.get("error")]) == 30
+    assert len([r for r in rows if r["venue"] == "deribit" and r.get("error")]) == 2
+    assert len([r for r in rows if r["venue"] == "derive" and not r.get("error")]) == 20
 
 
 def test_wings_file_mismatch_does_not_crash(market, tmp_path, capsys):

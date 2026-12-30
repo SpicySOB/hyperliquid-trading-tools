@@ -11,7 +11,7 @@ from . import sources
 from .core import OptionQuote, atm_snapshot, ratio, select_tenors
 from .http import fnum, request_json
 
-WING_TENORS = ["0d", "1d", "7d"]
+WING_TENORS = ["1d", "7d"]
 TARGET_DELTAS = (0.05, 0.10, 0.15, 0.20, 0.30)
 WING_COLS = ["run_utc", "coin", "venue", "tenor", "expiry_utc", "hours_to_expiry", "option_type", "instrument",
              "target_delta", "strike", "delta", "mark_iv", "bid", "bid_size", "ask", "ask_size", "mark", "quote_ccy",
@@ -205,7 +205,7 @@ def collect_wings(coins: list[str], venues: list[str], now: float, main_rows: li
                             expiries.append(dt.datetime.strptime(c, "%Y%m%d").replace(hour=8, tzinfo=dt.timezone.utc))
                         except ValueError:
                             pass
-                chosen = select_tenors(expiries, now_dt, ["0d", "1d", "7d", "30d"])
+                chosen = select_tenors(expiries, now_dt, ["1d", "7d", "30d"])
                 # Match the main CSV's expiry when that tenor was logged there.
                 for t, m in main.items():
                     if m.get("expiry_utc"):
@@ -215,7 +215,6 @@ def collect_wings(coins: list[str], venues: list[str], now: float, main_rows: li
                     err_row(dict(base0, tenor=t), e)
                 continue
 
-            cache = {}
             for t in WING_TENORS:
                 e = chosen.get(t)
                 base = dict(base0, tenor=t)
@@ -225,18 +224,14 @@ def collect_wings(coins: list[str], venues: list[str], now: float, main_rows: li
                 base.update({"expiry_utc": e.strftime("%Y-%m-%dT%H:%MZ"),
                              "hours_to_expiry": rnd((e - now_dt).total_seconds() / 3600, 3)})
                 try:
-                    # 0d and 1d often share an expiry; reuse the same quotes.
-                    if e not in cache:
-                        warning = ""
-                        if venue == "derive":
-                            qs = derive_quotes(coin, e)
-                            atm = atm_from_summary([OptionQuote(e, q["strike"], q["kind"], q["mark_iv"], q["bid"],
-                                                                q["ask"], q["forward"], q["name"]) for q in qs])
-                        else:
-                            qs, warning = deribit_quotes(chain, e, now_dt)
-                            atm = atm_from_summary([q for q in chain if q.expiry == e])
-                        cache[e] = (qs, warning, atm)
-                    qs, warning, atm = cache[e]
+                    warning = ""
+                    if venue == "derive":
+                        qs = derive_quotes(coin, e)
+                        atm = atm_from_summary([OptionQuote(e, q["strike"], q["kind"], q["mark_iv"], q["bid"],
+                                                            q["ask"], q["forward"], q["name"]) for q in qs])
+                    else:
+                        qs, warning = deribit_quotes(chain, e, now_dt)
+                        atm = atm_from_summary([q for q in chain if q.expiry == e])
                     m = main.get(t) or {}
                     if num(m.get("atm_iv")) is not None:
                         atm = num(m.get("atm_iv"))

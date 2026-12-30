@@ -15,7 +15,7 @@ One row per coin, venue and tenor, appended to `vol_tape.csv` on every run:
 - **Realized vol** 7d and 30d from hourly perp closes (Deribit; Hyperliquid optional)
 - **IV/RV** = ATM IV / RV30, **VRP** = ATM IV − RV30 (vol points), **ATM IV / DVOL**
 
-Tenors are neutral targets: `1d`, `7d`, `30d` = the listed expiry closest in log-time to each target (blank if none is within a factor of ~1.65). `0d` is the nearest listed expiry with at least 30 minutes remaining. It is selected independently and may be the same expiry as `1d`. Use `--tenors 0d,1d,7d,30d` to log it; `--wings` adds `0d` to the main log automatically.
+Tenors are neutral targets: `1d`, `7d`, `30d` = the listed expiry closest in log-time to each target (blank if none is within a factor of ~1.65).
 
 ## Sources
 
@@ -92,12 +92,11 @@ vol-tape --venues deribit,derive --hl-rv --wings --out data/vol_tape.csv
 vol-tape --venues derive --wings --out data/vol_tape.csv --wings-out data/custom_wings.csv
 ```
 
-`--wings` records puts and calls for every selected coin and venue, for the `0d`, `1d` and `7d` tenors.
+`--wings` records puts and calls for every selected coin and venue, for the `1d` and `7d` tenors.
 For each side it picks the listed strike whose absolute delta is closest to each target: 0.05, 0.10, 0.15, 0.20 and 0.30.
 If two targets map to the same strike, each target still gets its own row.
-Wings always use 0d, 1d and 7d, regardless of `--tenors`, and use the same expiry-selection rules as the main log.
-`0d` records the nearest expiry, useful for studying very short-dated options.
-Expiries less than about 14.5 hours away are outside the 1d tolerance, so `1d` uses the next listed expiry during that part of the day while `0d` continues to record the nearest one.
+Wings always use 1d and 7d, regardless of `--tenors`, and use the same expiry-selection rule as the main log.
+Expiries less than about 14.5 hours away are outside the 1d tolerance, so the next listed expiry is used during that part of the day.
 
 Wings are appended to a separate long-format CSV, leaving the main CSV unchanged.
 By default, `data/vol_tape.csv` produces `data/vol_tape_wings.csv`; `--wings-out` overrides this.
@@ -108,7 +107,7 @@ Errors and timeouts are logged to stderr and recorded as error rows; other coins
 |---|---|
 | `run_utc` | Time the run started, in UTC; matches the main CSV |
 | `coin`, `venue` | Underlying coin and exchange (`deribit` or `derive`) |
-| `tenor` | Target tenor: `0d` (nearest expiry), `1d` or `7d` |
+| `tenor` | Target tenor, `1d` or `7d` |
 | `expiry_utc` | Expiry time in UTC |
 | `hours_to_expiry` | Hours from the start of the run until expiry |
 | `option_type` | `put` or `call` |
