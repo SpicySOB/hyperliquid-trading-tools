@@ -10,6 +10,7 @@ import time
 
 from . import __version__
 from .core import atm_snapshot, diff, parse_tenor, ratio, realized_vol, select_tenors, window
+from .wings import WING_COLS, collect_wings, default_wings_path, print_wings
 from .sources import (DERIBIT_OPT, deribit_chain, deribit_dvol, deribit_index, deribit_perp_hourly,
                       derive_chain, derive_expiries, hl_hourly)
 
@@ -117,7 +118,8 @@ def derive_rows(coin, now, tenors):
     return rows
 
 
-def append_csv(path: str, rows: list[dict]) -> None:
+def append_csv(path: str, rows: list[dict], cols: list[str] | None = None) -> None:
+    cols = COLS if cols is None else cols
     d = os.path.dirname(os.path.abspath(path))
     os.makedirs(d, exist_ok=True)
     with open(path, "a+", newline="") as fh:
@@ -128,9 +130,9 @@ def append_csv(path: str, rows: list[dict]) -> None:
             fh.seek(0)
             header = fh.readline().strip().split(",")
             fh.seek(0, os.SEEK_END)
-            if header != COLS:
+            if header != cols:
                 raise SystemExit(f"{path} has a different header; use a new --out file")
-        w = csv.DictWriter(fh, fieldnames=COLS, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         if new:
             w.writeheader()
         w.writerows(rows)
@@ -168,9 +170,19 @@ def main(argv=None) -> int:
     ap.add_argument("--venues", default="deribit", help="deribit[,derive]")
     ap.add_argument("--hl-rv", action="store_true", help="also log Hyperliquid realized vol (7d, 30d)")
     ap.add_argument("--out", default="vol_tape.csv")
+    ap.add_argument("--wings", action="store_true",
+                    help="also log 1d and 7d puts and calls at 0.05, 0.10, 0.15, 0.20 and 0.30 delta to a separate CSV")
+    ap.add_argument("--wings-out", default=None,
+                    help="wings CSV path (default: --out with _wings before .csv, e.g. vol_tape_wings.csv)")
     ap.add_argument("--dry-run", action="store_true", help="print rows, do not write CSV")
     ap.add_argument("--version", action="version", version=f"vol-tape {__version__}")
     a = ap.parse_args(argv)
+
+    if a.wings_out and not a.wings:
+        ap.error("--wings-out requires --wings")
+    wings_path = (a.wings_out or default_wings_path(a.out)) if a.wings else None
+    if wings_path and os.path.realpath(wings_path) == os.path.realpath(a.out):
+        ap.error("--wings-out must differ from --out")
 
     coins = [c.strip().upper() for c in a.coins.split(",") if c.strip()]
     tenors = [t.strip().lower() for t in a.tenors.split(",") if t.strip()]
@@ -199,6 +211,15 @@ def main(argv=None) -> int:
     if not a.dry_run:
         append_csv(a.out, rows)
         print(f"appended {len(rows)} rows to {a.out}", file=sys.stderr)
+    if a.wings:
+        try:
+            wings = collect_wings(coins, venues, now, rows)
+            print_wings(wings)
+            if not a.dry_run and wings:
+                append_csv(wings_path, wings, WING_COLS)
+                print(f"appended {len(wings)} rows to {wings_path}", file=sys.stderr)
+        except (Exception, SystemExit) as e:
+            print(f"vol-tape wings: {type(e).__name__}: {e}", file=sys.stderr)
     return 0
 
 
